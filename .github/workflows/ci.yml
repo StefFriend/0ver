@@ -48,3 +48,16 @@ jobs:
           export ZEROVER_EXE="$(cygpath -w "$(ls "$PWD"/dist/0ver-v*.exe)")"
           "$(cygpath -u "$ZEROVER_EXE")" --version
           pytest -q -rs tests/test_windows_vhd.py
+      - name: Signing script, with a throwaway certificate
+        shell: powershell
+        run: |
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=0ver CI test" -CertStoreLocation Cert:\CurrentUser\My
+          Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP\test.cer" | Out-Null
+          Import-Certificate -FilePath "$env:RUNNER_TEMP\test.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          $env:CODESIGN_SHA1 = $cert.Thumbprint
+          $exe = Get-ChildItem dist\0ver-v*.exe | Select-Object -First 1
+          & .\packaging\sign-windows.ps1 -File $exe.FullName -OutDir "$env:RUNNER_TEMP\signed"
+          $signed = "$env:RUNNER_TEMP\signed\$($exe.Name)"
+          (Get-Item $signed).VersionInfo | Format-List CompanyName, FileDescription, FileVersion, LegalCopyright
+          & $signed --version
+          if ($LASTEXITCODE -ne 0) { throw "The signed executable does not start" }
