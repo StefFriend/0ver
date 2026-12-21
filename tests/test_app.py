@@ -6,6 +6,7 @@ import pathlib
 import re
 import string
 import struct
+import types
 
 import pytest
 
@@ -25,6 +26,8 @@ class Lab:
         self.system = {0}
         self.locked = 0
         self.busy = False
+        self.volumes = 0
+        self.late_write = 0
         self.log_disks = ()
         lab = self
         monkeypatch.chdir(tmp_path)
@@ -39,7 +42,11 @@ class Lab:
             if lab.busy:
                 raise winapi.VolumeBusy("E:", "access denied")
             lab.locked += 1
-            yield
+            if lab.late_write:                      # what NTFS does while being dismounted
+                with open(lab.image, "r+b") as f:
+                    f.seek(lab.late_write)
+                    f.write(b"metadata")
+            yield types.SimpleNamespace(count=lab.volumes)
 
         for name, value in {
             "IS_WINDOWS": True, "disable_quickedit": lambda: None, "is_admin": lambda: True,
@@ -86,6 +93,15 @@ def test_wipe_and_verification_in_italian(lab):
     assert f"Offset {MB} - {MB + 511} riscritto a zero (1 settori)" in log
     assert "AZZERAMENTO VERIFICATO" in log and "TUTTI I SETTORI DEL DISCO SONO A ZERO" in log
     assert not any(lab.image.read_bytes()) and lab.locked == 1
+
+
+def test_sectors_written_after_the_scan_are_wiped_too(lab):
+    lab.volumes, lab.late_write = 1, 5120
+    lab.run("2", "1", "t.log", "1", "y", "y", "PhysicalDrive1", data=DATA)
+    log = lab.log()
+    assert not any(lab.image.read_bytes())
+    assert "read-back of the whole drive" in log and "1 more sectors to wipe" in log
+    assert log.rstrip().endswith("ALL SECTORS OF THE DRIVE ARE ZERO.")
 
 
 @pytest.mark.parametrize("answers", [["n"], ["y", "no"], ["y", "PhysicalDrive2"], ["y", ""]])

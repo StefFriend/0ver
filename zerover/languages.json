@@ -220,12 +220,12 @@
         "en": "INCOMPLETE SCAN: {0:.2f}% of the drive was examined. The results do not cover the rest."
     },
     "result_wipe_ok": {
-        "it": "AZZERAMENTO VERIFICATO: i settori riscritti, riletti dal disco, risultano a zero.",
+        "it": "AZZERAMENTO VERIFICATO: i settori riscritti, riletti dal disco, sono a zero.",
         "en": "WIPE VERIFIED: the rewritten sectors were read back from the drive and are zero."
     },
-    "result_wipe_disk_ok": {
-        "it": "TUTTI I SETTORI DEL DISCO SONO A ZERO (scansione completa e rilettura dei settori riscritti).",
-        "en": "ALL SECTORS OF THE DRIVE ARE ZERO (full scan, and read-back of the rewritten sectors)."
+    "second_pass": {
+        "it": "Il file system ha scritto sul disco dopo la scansione: altri {0} settori da azzerare.",
+        "en": "The file system wrote to the drive after the scan: {0} more sectors to wipe."
     },
     "result_wipe_bad": {
         "it": "AZZERAMENTO NON RIUSCITO: dopo la riscrittura {0} settori non sono a zero e {1} non sono leggibili.",
@@ -258,6 +258,10 @@
     "log_verify_start": {
         "it": "=== INIZIO VERIFICA (rilettura dei settori riscritti) ===",
         "en": "=== STARTING VERIFICATION (read-back of the rewritten sectors) ==="
+    },
+    "log_verify_full_start": {
+        "it": "=== INIZIO VERIFICA (rilettura dell'intero disco) ===",
+        "en": "=== STARTING VERIFICATION (read-back of the whole drive) ==="
     },
     "log_verify_result": {
         "it": "=== RISULTATO VERIFICA ===",
@@ -332,8 +336,8 @@
         "en": "Unreadable sectors: {0}"
     },
     "log_sectors_to_rewrite": {
-        "it": "Settori da riscrivere: {0} (non azzerati: {1}, illeggibili: {2})",
-        "en": "Sectors to rewrite: {0} (non-zero: {1}, unreadable: {2})"
+        "it": "Settori da riscrivere: {0}",
+        "en": "Sectors to rewrite: {0}"
     },
     "log_sectors_rewritten": {
         "it": "Settori riscritti: {0} di {1}",

@@ -21,7 +21,8 @@
 - Missing drive number in the "insufficient permissions" message.
 
 ### Added
-- Read-back verification of the rewritten sectors, with the outcome in the log.
+- Read-back verification of the rewritten sectors, with the outcome in the log. If the drive had volumes the whole
+  drive is read again, because the file system may have written to it after the scan.
 - Safeguards: the system disk is never wiped; the name of the drive must be typed to confirm; the drive is identified
   again before writing; read-only drives are recognised; the log cannot be on the drive under examination.
 - Serial number, interface, drive letters and exact size of the drives; start and end times with time zone in the log.

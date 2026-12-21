@@ -252,57 +252,92 @@ def offer_wipe(drive, scan, log):
         log.both(T("drive_changed"))
         return
     try:
-        with winapi.LockedVolumes(drive.index):
-            run_wipe(drive, scan, log)
+        with winapi.LockedVolumes(drive.index) as volumes:
+            run_wipe(drive, scan, log, had_volumes=volumes.count > 0)
     except winapi.VolumeBusy as exc:
         log.both(T("volume_busy", exc))
 
 
-def run_wipe(drive, scan, log):
-    size = drive.sector_size
+def run_wipe(drive, scan, log, had_volumes):
+    """
+    Wipe and check, with the volumes of the drive locked.
+
+    If the drive had volumes, their file systems were still running during the
+    scan, and may have written to sectors already found to be zero (typically
+    while being dismounted). Reading back the rewritten sectors is not enough
+    then: the whole drive is read again, and anything new is wiped as well.
+    """
     targets = engine.merged(scan.nonzero, scan.unreadable)
-    present = lambda: winapi.same_drive(drive)  # noqa: E731
-
-    log.section(T("log_rewrite_start"))
-    log.line(T("log_start", timestamp()))
-    log.line(T("log_sectors_to_rewrite", targets.sectors(size),
-               scan.nonzero.sectors(size), scan.unreadable.sectors(size)))
-    print(f"\n{T('press_ctrl_c')}")
-    with progress_bar(targets.total, T("bar_wipe")) as bar, engine.interrupt_flag() as stop:
-        wiped = engine.wipe(drive.path, targets, size, stop, on_progress=lambda n, _: bar.update(n),
-                            on_written=log.written, still_present=present)
-    print()
-    log.section(T("log_rewrite_result"))
-    log.line(T("log_end", timestamp()))
-    log_status(log, wiped)
-    log.both(T("log_time_taken", wiped.elapsed))
-    log.both(T("log_sectors_rewritten", -(-wiped.written // size), targets.sectors(size)))
-    if wiped.failed.total:
-        log.both(T("log_write_errors", wiped.failed.sectors(size)))
-        for start, length in wiped.failed:
-            log.range("log_write_failed_range", start, length)
-    if wiped.status != engine.COMPLETED:
-        log.both(T("result_wipe_incomplete"))
+    if not wipe_pass(drive, targets, log):
         return
+    if had_volumes and scan.complete:
+        check = check_pass(drive, None, log)
+        if check.complete and not check.all_zero:
+            targets = engine.merged(check.nonzero, check.unreadable)
+            log.both(T("second_pass", targets.sectors(drive.sector_size)))
+            if not wipe_pass(drive, targets, log):
+                return
+            check = check_pass(drive, targets, log)
+    else:
+        check = check_pass(drive, targets, log)
 
-    log.section(T("log_verify_start"))
-    log.line(T("log_start", timestamp()))
-    with progress_bar(targets.total, T("bar_verify")) as bar, engine.interrupt_flag() as stop:
-        check = engine.verify(drive.path, targets, size, stop, on_progress=lambda n, _: bar.update(n),
-                              on_nonzero=log.nonzero, on_unreadable=log.unreadable)
-    print()
-    log.section(T("log_verify_result"))
-    log.line(T("log_end", timestamp()))
-    log_status(log, check)
-    log.both(T("log_time_taken", check.elapsed))
     if check.nonzero.total or check.unreadable.total:
-        log.both(T("result_wipe_bad", check.nonzero.sectors(size), check.unreadable.sectors(size)))
+        log.both(T("result_wipe_bad", check.nonzero.sectors(drive.sector_size),
+                   check.unreadable.sectors(drive.sector_size)))
     if not check.complete:
         log.both(T("result_verify_incomplete"))
     elif check.all_zero:
         log.both(T("result_wipe_ok"))
         if scan.complete:
-            log.both(T("result_wipe_disk_ok"))
+            log.both(T("result_all_zero"))
+
+
+def wipe_pass(drive, targets, log):
+    """Overwrite `targets`; return False if the operation was not carried through."""
+    size = drive.sector_size
+    log.section(T("log_rewrite_start"))
+    log.line(T("log_start", timestamp()))
+    log.line(T("log_sectors_to_rewrite", targets.sectors(size)))
+    print(f"\n{T('press_ctrl_c')}")
+    with progress_bar(targets.total, T("bar_wipe")) as bar, engine.interrupt_flag() as stop:
+        result = engine.wipe(drive.path, targets, size, stop, on_progress=lambda n, _: bar.update(n),
+                             on_written=log.written, still_present=lambda: winapi.same_drive(drive))
+    print()
+    log.section(T("log_rewrite_result"))
+    log.line(T("log_end", timestamp()))
+    log_status(log, result)
+    log.both(T("log_time_taken", result.elapsed))
+    log.both(T("log_sectors_rewritten", -(-result.written // size), targets.sectors(size)))
+    if result.failed.total:
+        log.both(T("log_write_errors", result.failed.sectors(size)))
+        for start, length in result.failed:
+            log.range("log_write_failed_range", start, length)
+    if result.status != engine.COMPLETED:
+        log.both(T("result_wipe_incomplete"))
+        return False
+    return True
+
+
+def check_pass(drive, targets, log):
+    """Read back `targets`, or the whole drive if None."""
+    log.section(T("log_verify_start") if targets else T("log_verify_full_start"))
+    log.line(T("log_start", timestamp()))
+    total = targets.total if targets else drive.size
+    with progress_bar(total, T("bar_verify")) as bar, engine.interrupt_flag() as stop:
+        options = {"on_progress": lambda n, _: bar.update(n),
+                   "on_nonzero": log.nonzero, "on_unreadable": log.unreadable}
+        if targets:
+            result = engine.verify(drive.path, targets, drive.sector_size, stop, **options)
+        else:
+            result = engine.scan(drive.path, drive.size, drive.sector_size, os.cpu_count() or 4, stop,
+                                 still_present=lambda: winapi.same_drive(drive), **options)
+    print()
+    log.section(T("log_verify_result"))
+    log.line(T("log_end", timestamp()))
+    log_status(log, result)
+    log.both(T("log_time_taken", result.elapsed))
+    log.both(T("log_bytes_processed", result.processed, result.total_size, 100 * result.processed / total))
+    return result
 
 
 # --- Entry point -------------------------------------------------------------

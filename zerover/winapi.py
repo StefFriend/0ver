@@ -260,6 +260,10 @@ class LockedVolumes:
             raise
         return self
 
+    @property
+    def count(self):
+        return len(self._handles)
+
     def _lock(self, volume):
         try:
             handle = Handle(volume.name.rstrip("\\"), GENERIC_READ | GENERIC_WRITE)

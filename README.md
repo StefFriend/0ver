@@ -20,7 +20,7 @@
 - **Full sector-level scan**: every sector of the physical drive is read and checked, with multi-threaded reading
 - **No false "all zero"**: a drive is reported as zero only if every sector was actually read. Unreadable sectors, interrupted scans and disconnected drives are stated as such
 - **Selective wiping**: only sectors containing data (and unreadable ones) are overwritten, not the entire drive
-- **Verified wiping**: the rewritten sectors are read back from the drive, and the outcome is logged
+- **Verified wiping**: the rewritten sectors (the whole drive, if it had volumes) are read back, and the outcome is logged
 - **Detailed logging**: drive model, serial number, interface, exact size, start/end times with time zone, ranges of non-zero, unreadable and rewritten sectors. An existing log is never overwritten
 - **Safeguards**: the system disk is never wiped, read-only drives are recognised, the drive name must be typed to confirm, volumes in use block the operation
 - **Progress tracking**: speed and remaining time while scanning, wiping and verifying
@@ -120,6 +120,7 @@ In detailed mode the log lists the data found as ranges, with the first and last
 - Uses Windows API for direct drive access
 - Reads and writes 1 MB blocks, unbuffered and aligned to the sectors; a block that fails is retried down to the single sector
 - Locks and dismounts the volumes of the drive while it is being wiped, because Windows refuses direct writes to mounted volumes
+- If the drive had volumes, reads it entirely again after wiping: a running file system may have written to it after the scan
 
 ### Tests
 
