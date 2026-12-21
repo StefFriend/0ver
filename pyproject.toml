@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zerover"
+dynamic = ["version"]
+description = "0ver - Forensic Disk Verification & Wiping Tool for Windows"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Stefano Antonio Amico" }]
+keywords = ["forensics", "disk", "wipe", "zero", "verification"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: Microsoft :: Windows",
+    "Environment :: Console",
+]
+dependencies = ["tqdm>=4.60"]
+
+[project.scripts]
+0ver = "zerover.app:main"
+
+[project.urls]
+Homepage = "https://github.com/StefFriend/0ver"
+Issues = "https://github.com/StefFriend/0ver/issues"
+
+[tool.setuptools]
+packages = ["zerover"]
+
+[tool.setuptools.package-data]
+zerover = ["languages.json"]
+
+[tool.setuptools.dynamic]
+version = { attr = "zerover.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

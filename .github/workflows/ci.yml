@@ -1,0 +1,50 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, "release-*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    name: Engine (Linux, Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -q
+
+  windows:
+    name: Windows, on a real virtual disk
+    runs-on: windows-latest
+    env:
+      ZEROVER_VHD_TEST: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest pyinstaller
+      - name: Tests from source
+        run: pytest -q -rs
+      - name: Build the standalone executable
+        run: pyinstaller packaging/0ver.spec --noconfirm --clean
+      - name: Same virtual disk tests with the executable
+        run: |
+          export ZEROVER_EXE="$(cygpath -w "$(ls "$PWD"/dist/0ver-v*.exe)")"
+          "$(cygpath -u "$ZEROVER_EXE")" --version
+          pytest -q -rs tests/test_windows_vhd.py

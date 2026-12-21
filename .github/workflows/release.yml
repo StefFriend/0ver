@@ -1,0 +1,160 @@
+name: Release
+
+# Builds, signs and publishes the standalone Windows executable.
+#  - Push a tag "X.Y.Z" (matching zerover/__init__.py) -> builds, signs and publishes a GitHub Release.
+#  - "Run workflow" from the Actions tab:
+#      Publish unticked -> builds only (downloadable workflow artifact, unsigned);
+#      Publish ticked   -> builds, signs and publishes release X.Y.Z (version from zerover/__init__.py),
+#                          creating the tag on the selected commit. If that release already exists,
+#                          tick "Replace" too to update its files and notes (the tag is not moved).
+# The executable is signed on the self-hosted "codesign" runner (SimplySign must be open).
+
+on:
+  push:
+    tags: ["[0-9]*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish a GitHub Release (tag X.Y.Z from zerover/__init__.py)"
+        type: boolean
+        default: false
+      replace:
+        description: "If the release already exists, replace its files and notes"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: windows-latest
+    env:
+      ZEROVER_VHD_TEST: "1"
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Read version
+        id: ver
+        run: |
+          VERSION=$(python -c "import zerover; print(zerover.__version__)")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "$VERSION" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match zerover/__init__.py ($VERSION)"
+            exit 1
+          fi
+          # A manual run overwrites an existing release only when "Replace" is ticked
+          if [[ "${{ inputs.publish }}" == "true" && "${{ inputs.replace }}" != "true" ]] \
+             && gh release view "$VERSION" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::Release $VERSION already exists: bump zerover/__init__.py or tick Replace"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest pyinstaller
+
+      - name: Run tests (including a real virtual disk)
+        run: pytest -q -rs
+
+      - name: Build with PyInstaller
+        run: pyinstaller packaging/0ver.spec --noconfirm --clean
+
+      - name: Test the executable on a real virtual disk
+        run: |
+          EXE="dist/0ver-v${{ steps.ver.outputs.version }}.exe"
+          "$EXE" --version
+          ZEROVER_EXE="$(cygpath -w "$PWD/$EXE")" pytest -q -rs tests/test_windows_vhd.py
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows-x64
+          path: dist/0ver-v*.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  sign-windows:
+    name: Sign the executable
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/') || inputs.publish
+    # Self-hosted runner on the author's PC, with SimplySign Desktop logged in
+    runs-on: [self-hosted, Windows, codesign]
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-x64
+          path: ${{ runner.temp }}/unsigned
+
+      - name: Sign 0ver
+        run: |
+          & .\packaging\sign-windows.ps1 -OutDir "$env:RUNNER_TEMP\signed" `
+            -File "$env:RUNNER_TEMP\unsigned\0ver-v${{ needs.build.outputs.version }}.exe"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows-x64-signed
+          path: ${{ runner.temp }}/signed/*
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    name: Publish GitHub Release
+    needs: [build, sign-windows]
+    if: startsWith(github.ref, 'refs/tags/') || inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-x64-signed
+          path: assets
+
+      - name: Checksums and release notes
+        run: |
+          (cd assets && sha256sum "0ver-v$VERSION.exe" | tee SHA256SUMS.txt)
+          # section of CHANGELOG.md for this version
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 {on=1; next}
+            on && /^## / {exit}
+            on {print}
+          ' CHANGELOG.md > notes.md
+          test -s notes.md
+          cat >> notes.md <<EOF
+
+          ### Download
+          - **Windows 10/11 (x64)**: \`0ver-v$VERSION.exe\` - a single file, no installation. It asks for administrator rights.
+            The executable is digitally signed by Stefano Antonio Amico.
+          - \`SHA256SUMS.txt\`: SHA-256 checksum of the signed executable.
+          EOF
+          cat notes.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: 0ver ${{ env.VERSION }}
+          body_path: notes.md
+          files: assets/*
+          fail_on_unmatched_files: true
+          overwrite_files: true
