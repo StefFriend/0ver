@@ -98,7 +98,9 @@ def test_scan_wipe_verify(vhd, tmp_path):
     log = session(tmp_path, drive, "y", f"PhysicalDrive{drive.index}")
     assert "THE DRIVE CONTAINS NON-ZERO SECTORS" in log
     assert "WIPE VERIFIED" in log and "ALL SECTORS OF THE DRIVE ARE ZERO" in log and "ERROR" not in log
-    assert not any(content(drive))
+    data = content(drive)
+    left = engine.nonzero_ranges(data, 0, 512)
+    assert left == [], [(offset, data[offset:offset + 512]) for offset, _ in left[:4]]
     # An independent second run certifies the drive without writing anything
     again = session(tmp_path, drive)
     assert "ALL SECTORS OF THE DRIVE ARE ZERO." in again and "WIPE" not in again
