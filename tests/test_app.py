@@ -185,7 +185,7 @@ def test_log_cannot_be_on_the_target(lab, monkeypatch):
 def test_translations():
     root = pathlib.Path(app.__file__).parent
     table = json.loads((root / "languages.json").read_text(encoding="utf-8"))
-    source = (root / "app.py").read_text(encoding="utf-8")
+    source = "".join(p.read_text(encoding="utf-8") for p in root.rglob("*.py"))
     assert set(re.findall(r"""\bT\(\s*["'](\w+)["']""", source)) <= set(table)
     assert [key for key in table if not re.search(rf"""["']{key}["']""", source)] == []  # none left over
 

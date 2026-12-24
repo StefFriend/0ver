@@ -10,10 +10,11 @@ import os
 import pathlib
 import subprocess
 import sys
+import time
 
 import pytest
 
-from zerover import app, engine, winapi
+from zerover import app, engine, winapi, workflow
 
 pytestmark = pytest.mark.skipif(
     sys.platform != "win32" or os.environ.get("ZEROVER_VHD_TEST") != "1",
@@ -133,7 +134,47 @@ def test_system_disk_is_refused(tmp_path, monkeypatch, capsys):
     scan = engine.ScanResult(drive.size, 512, found, engine.Ranges(), processed=drive.size)
     monkeypatch.setattr(engine, "wipe", lambda *a, **k: pytest.fail("the system disk must never be written"))
     monkeypatch.setattr("builtins.input", lambda *_: pytest.fail("no confirmation must be asked"))
-    log = app.Log(str(tmp_path / "x.log"), 512, True)
-    app.offer_wipe(drive, scan, log)
+    log = workflow.Log(str(tmp_path / "x.log"), 512, True)
+    app.offer_wipe(drive, scan, log, app.ConsoleUI(512))
     log.close()
     assert "0ver" in capsys.readouterr().out
+
+
+def test_desktop_interface(vhd, tmp_path, monkeypatch):
+    """Scan, wipe and verification driven through the window, on the real drive."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PyQt6 import QtWidgets
+
+    from zerover import i18n
+    from zerover.gui import theme, window
+
+    drive, _ = vhd
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    theme.apply(app)
+    i18n.set_language("en")
+    w = window.MainWindow()
+    w.show()
+
+    def wait(condition):
+        end = time.monotonic() + 300
+        while not condition():
+            app.processEvents()
+            time.sleep(0.01)
+            assert time.monotonic() < end, "timeout"
+
+    card = next(c for c in w.card_widgets if c.drive.index == drive.index)
+    card.clicked.emit(card.drive)
+    w.log_path, w.log_custom = str(tmp_path / "gui.log"), True
+    w.start_button.click()
+    wait(lambda: w.worker is None and w.scan is not None)
+    verdict = " ".join(text for _, text in w.banner.lines)
+    assert "THE DRIVE CONTAINS NON-ZERO SECTORS" in verdict and w.wipe_button.isEnabled()
+
+    monkeypatch.setattr(window.WipeDialog, "ask", classmethod(lambda cls, *a: True))
+    w.wipe_button.click()
+    wait(lambda: w.worker is None and w.wiped)
+    verdict = " ".join(text for _, text in w.banner.lines)
+    print((tmp_path / "gui.log").read_text(encoding="utf-8"))
+    assert verdict.endswith("ALL SECTORS OF THE DRIVE ARE ZERO."), verdict
+    assert not any(content(drive))
+    w.close()

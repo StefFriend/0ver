@@ -17,6 +17,10 @@ with open(_resource("languages.json"), encoding="utf-8") as _f:
     TRANSLATIONS = json.load(_f)
 
 
+def get_language():
+    return _language
+
+
 def set_language(language):
     global _language
     _language = language

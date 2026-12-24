@@ -1,13 +1,13 @@
 name: Release
 
-# Builds, signs and publishes the standalone Windows executable.
+# Builds, signs and publishes the standalone Windows executables (desktop and console).
 #  - Push a tag "X.Y.Z" (matching zerover/__init__.py) -> builds, signs and publishes a GitHub Release.
 #  - "Run workflow" from the Actions tab:
 #      Publish unticked -> builds only (downloadable workflow artifact, unsigned);
 #      Publish ticked   -> builds, signs and publishes release X.Y.Z (version from zerover/__init__.py),
 #                          creating the tag on the selected commit. If that release already exists,
 #                          tick "Replace" too to update its files and notes (the tag is not moved).
-# The executable is signed on the self-hosted "codesign" runner (SimplySign must be open).
+# The executables are signed on the self-hosted "codesign" runner (SimplySign must be open).
 
 on:
   push:
@@ -36,6 +36,7 @@ jobs:
     runs-on: windows-latest
     env:
       ZEROVER_VHD_TEST: "1"
+      QT_QPA_PLATFORM: offscreen
       GH_TOKEN: ${{ github.token }}
     outputs:
       version: ${{ steps.ver.outputs.version }}
@@ -71,21 +72,23 @@ jobs:
       - name: Build with PyInstaller
         run: pyinstaller packaging/0ver.spec --noconfirm --clean
 
-      - name: Test the executable on a real virtual disk
+      - name: Test the executables (console one on a real virtual disk)
         run: |
-          EXE="dist/0ver-v${{ steps.ver.outputs.version }}.exe"
-          "$EXE" --version
-          ZEROVER_EXE="$(cygpath -w "$PWD/$EXE")" pytest -q -rs tests/test_windows_vhd.py
+          CLI="dist/0ver-cli-v${{ steps.ver.outputs.version }}.exe"
+          "$CLI" --version
+          ZEROVER_EXE="$(cygpath -w "$PWD/$CLI")" pytest -q -rs tests/test_windows_vhd.py
+          timeout 180 "dist/0ver-v${{ steps.ver.outputs.version }}.exe" --screenshot "$(cygpath -w "$PWD/window.png")"
+          test "$(stat -c %s window.png)" -gt 20000
 
       - uses: actions/upload-artifact@v6
         with:
           name: windows-x64
-          path: dist/0ver-v*.exe
+          path: dist/0ver-*.exe
           if-no-files-found: error
           retention-days: 1
 
   sign-windows:
-    name: Sign the executable
+    name: Sign the executables
     needs: build
     if: startsWith(github.ref, 'refs/tags/') || inputs.publish
     # Self-hosted runner on the author's PC, with SimplySign Desktop logged in
@@ -101,10 +104,11 @@ jobs:
           name: windows-x64
           path: ${{ runner.temp }}/unsigned
 
-      - name: Sign 0ver
+      - name: Sign 0ver and 0ver-cli
         run: |
+          $v = "${{ needs.build.outputs.version }}"
           & .\packaging\sign-windows.ps1 -OutDir "$env:RUNNER_TEMP\signed" `
-            -File "$env:RUNNER_TEMP\unsigned\0ver-v${{ needs.build.outputs.version }}.exe"
+            -Files "$env:RUNNER_TEMP\unsigned\0ver-v$v.exe", "$env:RUNNER_TEMP\unsigned\0ver-cli-v$v.exe"
 
       - uses: actions/upload-artifact@v6
         with:
@@ -132,7 +136,7 @@ jobs:
 
       - name: Checksums and release notes
         run: |
-          (cd assets && sha256sum "0ver-v$VERSION.exe" | tee SHA256SUMS.txt)
+          (cd assets && sha256sum "0ver-v$VERSION.exe" "0ver-cli-v$VERSION.exe" | tee SHA256SUMS.txt)
           # section of CHANGELOG.md for this version
           awk -v v="$VERSION" '
             index($0, "## [" v "]") == 1 {on=1; next}
@@ -143,9 +147,11 @@ jobs:
           cat >> notes.md <<EOF
 
           ### Download
-          - **Windows 10/11 (x64)**: \`0ver-v$VERSION.exe\` - a single file, no installation. It asks for administrator rights.
-            The executable is digitally signed by Stefano Antonio Amico.
-          - \`SHA256SUMS.txt\`: SHA-256 checksum of the signed executable.
+          Windows 10/11 (x64), no installation. Both programs ask for administrator rights and are digitally
+          signed by Stefano Antonio Amico.
+          - \`0ver-v$VERSION.exe\`: desktop interface.
+          - \`0ver-cli-v$VERSION.exe\`: console interface, as in earlier versions.
+          - \`SHA256SUMS.txt\`: SHA-256 checksums of the signed executables.
           EOF
           cat notes.md
 

@@ -80,7 +80,7 @@ def test_missing_drive(tmp_path):
 def test_interrupted_scan_is_not_certified(tmp_path):
     stop = threading.Event()
     r = scan(image(tmp_path, 40 * MB), 40 * MB, stop=stop,
-             on_progress=lambda n, res: res.processed >= 5 * MB and stop.set())
+             on_progress=lambda o, n, res: res.processed >= 5 * MB and stop.set())
     assert r.status == engine.INTERRUPTED and r.processed == 5 * MB
     assert not r.complete and not r.all_zero
 
@@ -145,6 +145,19 @@ def test_verify_detects_a_drive_that_ignores_writes(tmp_path):
     r = scan(path, MB)
     check = engine.verify(path, r.nonzero, 512, threading.Event())
     assert check.complete and not check.all_zero
+
+
+def test_growth():
+    r = engine.Ranges()
+    r.add(0, 512)
+    new, seen = r.growth()
+    assert new == [(0, 512)]
+    r.add(512, 512)            # extends the last range
+    r.add(4096, 512)
+    r.add(8192, 1024)
+    new, seen = r.growth(seen)
+    assert new == [(512, 512), (4096, 512), (8192, 1024)]
+    assert r.growth(seen) == ([], seen)
 
 
 def test_merged():

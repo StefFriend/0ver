@@ -21,20 +21,24 @@
 - Missing drive number in the "insufficient permissions" message.
 
 ### Added
+- **Desktop interface** (`0ver-vX.Y.Z.exe`): drive cards with model, serial number, interface and drive letters;
+  a live map of the whole drive showing zero areas, data, unreadable, rewritten and verified sectors; speed,
+  remaining time and counters; verdict panel; wipe confirmation by typing the drive name; Italian and English.
+  The console interface is still available as `0ver-cli-vX.Y.Z.exe` (or `python 0ver.py --cli`).
 - Read-back verification of the rewritten sectors, with the outcome in the log. If the drive had volumes the whole
   drive is read again, because the file system may have written to it after the scan.
 - Safeguards: the system disk is never wiped; the name of the drive must be typed to confirm; the drive is identified
   again before writing; read-only drives are recognised; the log cannot be on the drive under examination.
 - Serial number, interface, drive letters and exact size of the drives; start and end times with time zone in the log.
-- Executable digitally signed by the author, with an RFC 3161 timestamp, version information and icon. It asks for
+- Executables digitally signed by the author, with an RFC 3161 timestamp, version information and icon. It asks for
   administrator rights when started.
-- `--version` option.
+- `--version` option; `--language it|en` for the desktop interface.
 - Automated tests, including a real virtual disk on Windows.
 
 ### Changed
 - In detailed mode contiguous sectors are logged as one line with first and last offset, in order of position.
 - Unreadable sectors are included in the wipe.
-- Code organised as the `zerover` package; `python 0ver.py` still works. The `wmi` module is no longer needed.
+- Code organised as the `zerover` package; `python 0ver.py` opens the desktop interface. The `wmi` module is no longer needed.
 - Requires Windows 10/11 x64, and Python 3.10+ to run from source.
 
 ## [0.1.6] - 2025-04-03

@@ -16,20 +16,23 @@ classifiers = [
     "Operating System :: Microsoft :: Windows",
     "Environment :: Console",
 ]
-dependencies = ["tqdm>=4.60"]
+dependencies = ["tqdm>=4.60", "PyQt6>=6.5"]
 
 [project.scripts]
-0ver = "zerover.app:main"
+0ver-cli = "zerover.app:main"
+
+[project.gui-scripts]
+0ver = "zerover.gui:main"
 
 [project.urls]
 Homepage = "https://github.com/StefFriend/0ver"
 Issues = "https://github.com/StefFriend/0ver/issues"
 
 [tool.setuptools]
-packages = ["zerover"]
+packages = ["zerover", "zerover.gui"]
 
 [tool.setuptools.package-data]
-zerover = ["languages.json"]
+zerover = ["languages.json", "resources/*.png"]
 
 [tool.setuptools.dynamic]
 version = { attr = "zerover.__version__" }

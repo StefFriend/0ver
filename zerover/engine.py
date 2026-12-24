@@ -59,6 +59,18 @@ class Ranges:
         if self._on_closed and self._starts:
             self._on_closed(self._starts[-1], self._lengths[-1])
 
+    def growth(self, seen=(0, 0)):
+        """
+        Ranges added since `seen`, a token returned by an earlier call:
+        returns (list of (start, length), new token).
+        """
+        count, last = seen
+        new = []
+        if 0 < count <= len(self._starts) and self._lengths[count - 1] > last:
+            new.append((self._starts[count - 1] + last, self._lengths[count - 1] - last))
+        new += zip(self._starts[count:], self._lengths[count:])
+        return new, (len(self._starts), self._lengths[-1] if self._lengths else 0)
+
     def sectors(self, sector_size):
         return sum(-(-n // sector_size) for n in self._lengths)
 
@@ -226,9 +238,9 @@ def scan(path, total_size, sector_size, workers, stop,
                 break
             while next_offset < total_size and len(pending) < workers * 4:
                 length = min(BLOCK_SIZE, total_size - next_offset)
-                pending.append((length, executor.submit(work, next_offset, length)))
+                pending.append((next_offset, length, executor.submit(work, next_offset, length)))
                 next_offset += length
-            length, future = pending[0]
+            offset, length, future = pending[0]
             # A bounded wait keeps Ctrl+C responsive while the drive retries
             if not concurrent.futures.wait([future], timeout=0.5).done:
                 continue
@@ -242,7 +254,7 @@ def scan(path, total_size, sector_size, workers, stop,
                 result.unreadable.add(*item)
             result.processed += length
             if on_progress:
-                on_progress(length, result)
+                on_progress(offset, length, result)
     except OSError as exc:
         result.status = FAILED
         result.error = str(exc)
@@ -279,7 +291,7 @@ def wipe(path, ranges, sector_size, stop, on_progress=None, on_written=None, sti
                     if failed_blocks >= MAX_FAILED_BLOCKS:
                         raise OSError("the drive refuses all writes")
                 if on_progress:
-                    on_progress(length, result)
+                    on_progress(offset, length, result)
             os.fsync(f.fileno())
     except OSError as exc:
         result.status = FAILED
@@ -321,7 +333,7 @@ def verify(path, ranges, sector_size, stop, on_progress=None, on_nonzero=None, o
                     result.unreadable.add(*item)
                 result.processed += length
                 if on_progress:
-                    on_progress(length, result)
+                    on_progress(offset, length, result)
     except OSError as exc:
         result.status = FAILED
         result.error = str(exc)

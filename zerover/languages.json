@@ -239,6 +239,178 @@
         "it": "VERIFICA INCOMPLETA: l'azzeramento non è confermato.",
         "en": "INCOMPLETE VERIFICATION: the wipe is not confirmed."
     },
+    "app_subtitle": {
+        "it": "Verifica e azzeramento forense dei dischi",
+        "en": "Forensic disk verification & wiping"
+    },
+    "select_title": {
+        "it": "Seleziona il disco",
+        "en": "Select the drive"
+    },
+    "select_hint": {
+        "it": "La scansione legge ogni settore senza scrivere nulla. L'azzeramento è un passo separato, da confermare digitando il nome del disco.",
+        "en": "Scanning reads every sector without writing anything. Wiping is a separate step, confirmed by typing the name of the drive."
+    },
+    "refresh": {
+        "it": "Aggiorna elenco",
+        "en": "Refresh list"
+    },
+    "sector_bytes": {
+        "it": "settori da {0} byte",
+        "en": "{0}-byte sectors"
+    },
+    "log_label": {
+        "it": "File di log",
+        "en": "Log file"
+    },
+    "log_filter": {
+        "it": "File di log (*.log);;Tutti i file (*)",
+        "en": "Log files (*.log);;All files (*)"
+    },
+    "change": {
+        "it": "Cambia…",
+        "en": "Change…"
+    },
+    "mode_label": {
+        "it": "Modalità di log",
+        "en": "Log mode"
+    },
+    "mode_hint_detailed": {
+        "it": "Registra ogni intervallo di settori con dati",
+        "en": "Logs every range of sectors with data"
+    },
+    "mode_hint_summary": {
+        "it": "Registra solo le statistiche e i settori illeggibili",
+        "en": "Logs only statistics and unreadable sectors"
+    },
+    "start_button": {
+        "it": "Avvia scansione",
+        "en": "Start scan"
+    },
+    "start_note": {
+        "it": "sola lettura",
+        "en": "read-only"
+    },
+    "back": {
+        "it": "← Dischi",
+        "en": "← Drives"
+    },
+    "stop": {
+        "it": "Interrompi",
+        "en": "Stop"
+    },
+    "open_log": {
+        "it": "Apri log",
+        "en": "Open log"
+    },
+    "new_scan": {
+        "it": "Nuova scansione",
+        "en": "New scan"
+    },
+    "wipe_button": {
+        "it": "Azzera {0} settori…",
+        "en": "Wipe {0} sectors…"
+    },
+    "phase_done": {
+        "it": "Completato",
+        "en": "Finished"
+    },
+    "tile_progress": {
+        "it": "Avanzamento",
+        "en": "Progress"
+    },
+    "tile_speed": {
+        "it": "Velocità",
+        "en": "Speed"
+    },
+    "tile_remaining": {
+        "it": "Tempo rimanente",
+        "en": "Time left"
+    },
+    "tile_nonzero": {
+        "it": "Settori non zero",
+        "en": "Non-zero sectors"
+    },
+    "tile_unreadable": {
+        "it": "Illeggibili",
+        "en": "Unreadable"
+    },
+    "map_zero": {
+        "it": "Zero",
+        "en": "Zero"
+    },
+    "map_data": {
+        "it": "Dati",
+        "en": "Data"
+    },
+    "map_unreadable": {
+        "it": "Illeggibile",
+        "en": "Unreadable"
+    },
+    "map_wiped": {
+        "it": "Riscritto",
+        "en": "Rewritten"
+    },
+    "map_verified": {
+        "it": "Zero verificato",
+        "en": "Verified zero"
+    },
+    "map_pending": {
+        "it": "Non esaminato",
+        "en": "Not examined"
+    },
+    "map_tooltip": {
+        "it": "Byte {0} – {1} ({2})\n{3}",
+        "en": "Bytes {0} – {1} ({2})\n{3}"
+    },
+    "wipe_dialog_title": {
+        "it": "Azzeramento del disco",
+        "en": "Wipe the drive"
+    },
+    "wipe_dialog_heading": {
+        "it": "Operazione irreversibile",
+        "en": "This cannot be undone"
+    },
+    "wipe_dialog_text": {
+        "it": "Verranno sovrascritti con zeri {0} settori con dati e {1} settori illeggibili, quindi riletti per verifica, sul disco:",
+        "en": "{0} sectors with data and {1} unreadable sectors will be overwritten with zeros, then read back, on the drive:"
+    },
+    "wipe_field_model": {
+        "it": "Modello",
+        "en": "Model"
+    },
+    "wipe_field_drive": {
+        "it": "Disco",
+        "en": "Drive"
+    },
+    "wipe_field_serial": {
+        "it": "Numero di serie",
+        "en": "Serial number"
+    },
+    "wipe_field_size": {
+        "it": "Dimensione",
+        "en": "Size"
+    },
+    "wipe_dialog_type": {
+        "it": "Per confermare digitare {0}:",
+        "en": "To confirm, type {0}:"
+    },
+    "wipe_dialog_go": {
+        "it": "Azzera",
+        "en": "Wipe"
+    },
+    "cancel": {
+        "it": "Annulla",
+        "en": "Cancel"
+    },
+    "close_running": {
+        "it": "Un'operazione è in corso. Interromperla e chiudere?",
+        "en": "An operation is in progress. Stop it and close?"
+    },
+    "about_title": {
+        "it": "Informazioni",
+        "en": "About"
+    },
     "log_scan_start": {
         "it": "=== INIZIO SCANSIONE DI {0} ===",
         "en": "=== STARTING SCAN OF {0} ==="

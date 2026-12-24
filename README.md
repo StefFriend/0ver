@@ -15,7 +15,11 @@
 
 0ver is a powerful forensic utility designed for digital investigators, security professionals, and system administrators to verify and securely wipe hard drives. It scans storage devices at the sector level to detect non-zero data and provides the option to selectively zero out these sectors, ensuring complete data elimination for forensic purposes.
 
+<p align="center"><img src="docs/screenshot.png" alt="0ver desktop interface" width="820"></p>
+
 ## Key Features
+
+- **Desktop interface**: drive cards with model, serial number and drive letters, a live map of the whole drive coloured as it is read, wiped and verified, speed and remaining time. The console interface is still available
 
 - **Full sector-level scan**: every sector of the physical drive is read and checked, with multi-threaded reading
 - **No false "all zero"**: a drive is reported as zero only if every sector was actually read. Unreadable sectors, interrupted scans and disconnected drives are stated as such
@@ -23,14 +27,13 @@
 - **Verified wiping**: the rewritten sectors (the whole drive, if it had volumes) are read back, and the outcome is logged
 - **Detailed logging**: drive model, serial number, interface, exact size, start/end times with time zone, ranges of non-zero, unreadable and rewritten sectors. An existing log is never overwritten
 - **Safeguards**: the system disk is never wiped, read-only drives are recognised, the drive name must be typed to confirm, volumes in use block the operation
-- **Progress tracking**: speed and remaining time while scanning, wiping and verifying
 - **Multilingual**: English and Italian
 
 ## System Requirements
 
 - Windows 10/11 (x64)
 - Administrative privileges
-- Python 3.10 or higher (only to run from source)
+- Python 3.10 or higher, with PyQt6 for the desktop interface (only to run from source)
 
 0ver uses the Windows disk API: there is no macOS or Linux version.
 
@@ -39,10 +42,10 @@
 ### Option 1: Standalone Executable
 
 1. Open the [Releases](https://github.com/StefFriend/0ver/releases/latest) page
-2. Download `0ver-vX.X.X.exe`
+2. Download `0ver-vX.X.X.exe` (desktop interface) or `0ver-cli-vX.X.X.exe` (console interface)
 3. Start it and accept the administrator prompt
 
-Nothing has to be installed. From version 0.2.0 the executable is digitally signed by the author (*Properties → Digital Signatures*); `SHA256SUMS.txt` contains its SHA-256 checksum. To check both in PowerShell:
+Nothing has to be installed. From version 0.2.0 the executables are digitally signed by the author (*Properties → Digital Signatures*); `SHA256SUMS.txt` contains their SHA-256 checksums. To check both in PowerShell:
 
 ```powershell
 Get-AuthenticodeSignature .\0ver-v0.2.0.exe | Format-List Status, SignerCertificate
@@ -70,10 +73,20 @@ Run the script with administrative privileges:
 ```bash
 # Right-click on PowerShell or Command Prompt and select "Run as Administrator"
 cd path\to\0ver
-python 0ver.py
+python 0ver.py          # desktop interface
+python 0ver.py --cli    # console interface
 ```
 
-### Operational Steps
+### Desktop interface
+
+1. Select the drive in the list (the language can be changed at the top right)
+2. Check the log file and mode, then click **Start scan**: the map shows zero areas, data and unreadable sectors as they are found
+3. If the drive contains data, **Wipe … sectors** opens a confirmation where the drive name (e.g. `PhysicalDrive2`) must be typed. The map then shows the rewritten sectors and their read-back
+4. **Open log** shows the log; **New scan** goes back to the drive list
+
+The wipe button is disabled, with the reason shown next to it, for the system disk and for read-only drives.
+
+### Console interface
 
 1. Select your preferred language (English or Italian)
 2. The tool lists the physical drives, with model, serial number and drive letters
@@ -129,11 +142,11 @@ pip install -r requirements.txt pytest
 pytest
 ```
 
-On GitHub the tests also run on Windows against a real virtual disk (VHD) that is created, formatted, scanned, wiped and verified, both from source and with the standalone executable.
+On GitHub the tests also run on Windows against a real virtual disk (VHD) that is created, formatted, scanned, wiped and verified: from source, through the desktop interface, and with the standalone console executable.
 
 ### Building and releasing
 
-`pyinstaller packaging/0ver.spec` creates the executable. The *Release* workflow builds, tests, signs and publishes it: set the version in `zerover/__init__.py`, describe it in `CHANGELOG.md`, then use *Actions → Release → Run workflow* with *Publish* ticked. The signing job needs the author's self-hosted runner labelled `codesign`.
+`pyinstaller packaging/0ver.spec` creates both executables. The *Release* workflow builds, tests, signs and publishes it: set the version in `zerover/__init__.py`, describe it in `CHANGELOG.md`, then use *Actions → Release → Run workflow* with *Publish* ticked. The signing job needs the author's self-hosted runner labelled `codesign`.
 
 ## Contributing
 
