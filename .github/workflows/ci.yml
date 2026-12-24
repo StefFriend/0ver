@@ -33,6 +33,7 @@ jobs:
   windows:
     name: Windows, on a real virtual disk
     runs-on: windows-latest
+    timeout-minutes: 40
     env:
       ZEROVER_VHD_TEST: "1"
     defaults:

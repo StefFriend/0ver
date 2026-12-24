@@ -25,7 +25,7 @@ SECRET = b"0VER-SECRET-EVIDENCE" * 400
 
 
 def run(*command, **kw):
-    done = subprocess.run(command, capture_output=True, timeout=600, **kw)
+    done = subprocess.run(command, capture_output=True, timeout=300, **kw)
     out = done.stdout.decode("utf-8", "replace") + done.stderr.decode("utf-8", "replace")
     print(out)
     assert done.returncode == 0, out
@@ -75,7 +75,7 @@ def session(tmp_path, drive, *answers):
     log = tmp_path / f"run{len(list(tmp_path.glob('run*.log')))}.log"
     number = [d.index for d in winapi.list_drives()[0]].index(drive.index) + 1
     exe = os.environ.get("ZEROVER_EXE")
-    command = [exe] if exe else [sys.executable, str(ROOT / "0ver.py")]
+    command = [exe] if exe else [sys.executable, str(ROOT / "0ver.py"), "--cli"]
     lines = ["2", str(number), str(log), "1", "y", *answers]
     run(*command, input=("\n".join(lines) + "\n").encode())
     text = log.read_text(encoding="utf-8")
