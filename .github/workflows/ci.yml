@@ -56,8 +56,8 @@ jobs:
           pytest -q -rs tests/test_windows_vhd.py
       - name: The desktop executable opens its window
         run: |
-          timeout 180 dist/0ver-v*.exe --screenshot "$(cygpath -w "$PWD/window.png")"
-          test "$(stat -c %s window.png)" -gt 20000
+          env -u QT_QPA_PLATFORM timeout 180 dist/0ver-v*.exe --screenshot "$(cygpath -w "$PWD/window.png")"
+          ls -l window.png && test "$(stat -c %s window.png)" -gt 20000
       - name: Signing script, with a throwaway certificate
         shell: powershell
         run: |
