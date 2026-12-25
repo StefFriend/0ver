@@ -1,0 +1,530 @@
+{
+    "windows_only": {
+        "it": "0ver accede ai dischi fisici tramite le API di Windows: su questo sistema non può funzionare.",
+        "en": "0ver accesses physical drives through the Windows API: it cannot run on this system."
+    },
+    "admin_warning": {
+        "it": "ATTENZIONE: senza privilegi amministrativi i dischi fisici non sono accessibili.",
+        "en": "WARNING: physical drives cannot be accessed without administrative privileges."
+    },
+    "admin_suggestion": {
+        "it": "Eseguire il programma come Amministratore.",
+        "en": "Run the program as Administrator."
+    },
+    "searching_drives": {
+        "it": "Ricerca dei dischi fisici in corso...",
+        "en": "Searching for physical drives..."
+    },
+    "no_drives_found": {
+        "it": "Nessun disco fisico accessibile.",
+        "en": "No accessible physical drive found."
+    },
+    "inaccessible_drives": {
+        "it": "Dischi non accessibili o non leggibili:",
+        "en": "Inaccessible or unreadable drives:"
+    },
+    "available_drives": {
+        "it": "Dischi fisici disponibili:",
+        "en": "Available physical drives:"
+    },
+    "no_media": {
+        "it": "nessun supporto inserito o dimensione non rilevabile",
+        "en": "no media inserted, or size not available"
+    },
+    "insufficient_permissions": {
+        "it": "permessi insufficienti, eseguire come Amministratore",
+        "en": "insufficient permissions, run as Administrator"
+    },
+    "tag_system": {
+        "it": "DISCO DI SISTEMA",
+        "en": "SYSTEM DISK"
+    },
+    "tag_read_only": {
+        "it": "SOLA LETTURA",
+        "en": "READ-ONLY"
+    },
+    "serial": {
+        "it": "S/N {0}",
+        "en": "S/N {0}"
+    },
+    "unknown_model": {
+        "it": "Modello sconosciuto",
+        "en": "Unknown model"
+    },
+    "select_drive": {
+        "it": "Selezionare il numero nell'elenco [1..{0}]: ",
+        "en": "Select the list number [1..{0}]: "
+    },
+    "invalid_choice": {
+        "it": "Scelta non valida.",
+        "en": "Invalid choice."
+    },
+    "enter_log_file": {
+        "it": "Nome del file di log (default: {0}): ",
+        "en": "Log file name (default: {0}): "
+    },
+    "log_exists": {
+        "it": "Il file {0} esiste già e non verrà sovrascritto. Indicare un altro nome.",
+        "en": "The file {0} already exists and will not be overwritten. Choose another name."
+    },
+    "log_on_target": {
+        "it": "Il file di log si troverebbe sul disco da esaminare ({0}). Indicare un percorso su un altro disco.",
+        "en": "The log file would be on the drive under examination ({0}). Choose a path on another drive."
+    },
+    "cannot_open_log": {
+        "it": "Impossibile creare il file di log: {0}",
+        "en": "Cannot create the log file: {0}"
+    },
+    "about_to_scan": {
+        "it": "Disco da esaminare: {0} - {1}",
+        "en": "Drive to examine: {0} - {1}"
+    },
+    "size": {
+        "it": "Dimensione: {0} ({1} byte)",
+        "en": "Size: {0} ({1} bytes)"
+    },
+    "sector_size": {
+        "it": "Dimensione settore: {0} byte",
+        "en": "Sector size: {0} bytes"
+    },
+    "log_file_mode": {
+        "it": "File di log: {0} (modalità: {1})",
+        "en": "Log file: {0} (mode: {1})"
+    },
+    "start_scan": {
+        "it": "Avviare la scansione? [s/n]: ",
+        "en": "Start scanning? [y/n]: "
+    },
+    "yes": {
+        "it": "s",
+        "en": "y"
+    },
+    "operation_cancelled": {
+        "it": "Operazione annullata.",
+        "en": "Operation cancelled."
+    },
+    "choose_log_mode": {
+        "it": "Scegliere la modalità di log:",
+        "en": "Choose the log mode:"
+    },
+    "log_mode_detailed": {
+        "it": "  1. Completo (registra tutti gli intervalli di settori non azzerati)",
+        "en": "  1. Detailed (logs every range of non-zero sectors)"
+    },
+    "log_mode_summary": {
+        "it": "  2. Riassuntivo (registra solo le statistiche generali)",
+        "en": "  2. Summary (logs only general statistics)"
+    },
+    "select_log_mode": {
+        "it": "Selezionare la modalità [1/2]: ",
+        "en": "Select mode [1/2]: "
+    },
+    "log_mode_detailed_name": {
+        "it": "completo",
+        "en": "detailed"
+    },
+    "log_mode_summary_name": {
+        "it": "riassuntivo",
+        "en": "summary"
+    },
+    "press_ctrl_c": {
+        "it": "Per interrompere premere Ctrl+C",
+        "en": "Press Ctrl+C to interrupt"
+    },
+    "bar_scan": {
+        "it": "Scansione",
+        "en": "Scanning"
+    },
+    "bar_wipe": {
+        "it": "Azzeramento",
+        "en": "Wiping"
+    },
+    "bar_verify": {
+        "it": "Verifica",
+        "en": "Verifying"
+    },
+    "bar_found": {
+        "it": "settori non zero",
+        "en": "non-zero sectors"
+    },
+    "error_occurred": {
+        "it": "Si è verificato un errore: {0}",
+        "en": "An error occurred: {0}"
+    },
+    "operation_interrupted": {
+        "it": "Operazione interrotta dall'utente.",
+        "en": "Operation interrupted by user."
+    },
+    "program_terminated": {
+        "it": "Programma terminato.",
+        "en": "Program terminated."
+    },
+    "press_enter": {
+        "it": "Premere Invio per chiudere la finestra...",
+        "en": "Press Enter to close this window..."
+    },
+    "log_saved": {
+        "it": "Log salvato in: {0}",
+        "en": "Log saved to: {0}"
+    },
+    "wipe_system_disk": {
+        "it": "È il disco di sistema (o non è stato possibile escluderlo): 0ver non lo azzera.",
+        "en": "This is the system disk (or it could not be ruled out): 0ver will not wipe it."
+    },
+    "wipe_read_only": {
+        "it": "Il disco è in sola lettura (protetto da scrittura o collegato a un write blocker): azzeramento non disponibile.",
+        "en": "The drive is read-only (write-protected or behind a write blocker): wiping is not available."
+    },
+    "wipe_partial": {
+        "it": "La scansione è incompleta: verrebbero azzerati solo i settori trovati finora.",
+        "en": "The scan is incomplete: only the sectors found so far would be wiped."
+    },
+    "rewrite_sectors": {
+        "it": "Azzerare {0} settori non azzerati e {1} settori illeggibili? [s/n]: ",
+        "en": "Zero out {0} non-zero sectors and {1} unreadable sectors? [y/n]: "
+    },
+    "wipe_volumes": {
+        "it": "Volumi presenti sul disco, che andranno perduti: {0}",
+        "en": "Volumes on this drive, which will be lost: {0}"
+    },
+    "wipe_confirm": {
+        "it": "OPERAZIONE IRREVERSIBILE su {0} - {1}.\nPer confermare digitare {2}: ",
+        "en": "THIS CANNOT BE UNDONE on {0} - {1}.\nTo confirm, type {2}: "
+    },
+    "rewrite_cancelled": {
+        "it": "Azzeramento annullato, nessun dato è stato scritto.",
+        "en": "Wipe cancelled, nothing was written."
+    },
+    "drive_changed": {
+        "it": "Il disco selezionato non è più collegato o è stato sostituito: nessun dato è stato scritto.",
+        "en": "The selected drive is no longer connected or has been replaced: nothing was written."
+    },
+    "volume_busy": {
+        "it": "Il volume {0} è in uso e non può essere bloccato. Chiudere i programmi che lo usano e riprovare. Nessun dato è stato scritto.",
+        "en": "Volume {0} is in use and cannot be locked. Close the programs using it and try again. Nothing was written."
+    },
+    "result_all_zero": {
+        "it": "TUTTI I SETTORI DEL DISCO SONO A ZERO.",
+        "en": "ALL SECTORS OF THE DRIVE ARE ZERO."
+    },
+    "result_nonzero": {
+        "it": "IL DISCO CONTIENE SETTORI NON AZZERATI.",
+        "en": "THE DRIVE CONTAINS NON-ZERO SECTORS."
+    },
+    "result_unreadable": {
+        "it": "ESITO NON CERTIFICABILE: nessun settore non azzerato tra quelli letti, ma {0} settori non sono leggibili.",
+        "en": "NOT CERTIFIABLE: no non-zero sectors among those read, but {0} sectors could not be read."
+    },
+    "result_incomplete": {
+        "it": "SCANSIONE INCOMPLETA: esaminato il {0:.2f}% del disco. I risultati non valgono per la parte restante.",
+        "en": "INCOMPLETE SCAN: {0:.2f}% of the drive was examined. The results do not cover the rest."
+    },
+    "result_wipe_ok": {
+        "it": "AZZERAMENTO VERIFICATO: i settori riscritti, riletti dal disco, sono a zero.",
+        "en": "WIPE VERIFIED: the rewritten sectors were read back from the drive and are zero."
+    },
+    "second_pass": {
+        "it": "Il file system ha scritto sul disco dopo la scansione: altri {0} settori da azzerare.",
+        "en": "The file system wrote to the drive after the scan: {0} more sectors to wipe."
+    },
+    "result_wipe_bad": {
+        "it": "AZZERAMENTO NON RIUSCITO: dopo la riscrittura {0} settori non sono a zero e {1} non sono leggibili.",
+        "en": "WIPE FAILED: after rewriting, {0} sectors are not zero and {1} cannot be read."
+    },
+    "result_wipe_incomplete": {
+        "it": "AZZERAMENTO INCOMPLETO: il disco può contenere ancora dati.",
+        "en": "INCOMPLETE WIPE: the drive may still contain data."
+    },
+    "result_verify_incomplete": {
+        "it": "VERIFICA INCOMPLETA: l'azzeramento non è confermato.",
+        "en": "INCOMPLETE VERIFICATION: the wipe is not confirmed."
+    },
+    "app_subtitle": {
+        "it": "Verifica e azzeramento forense dei dischi",
+        "en": "Forensic disk verification & wiping"
+    },
+    "select_title": {
+        "it": "Seleziona il disco",
+        "en": "Select the drive"
+    },
+    "select_hint": {
+        "it": "La scansione legge ogni settore senza scrivere nulla. L'azzeramento è un passo separato, da confermare digitando il nome del disco.",
+        "en": "Scanning reads every sector without writing anything. Wiping is a separate step, confirmed by typing the name of the drive."
+    },
+    "refresh": {
+        "it": "Aggiorna elenco",
+        "en": "Refresh list"
+    },
+    "sector_bytes": {
+        "it": "settori da {0} byte",
+        "en": "{0}-byte sectors"
+    },
+    "log_label": {
+        "it": "File di log",
+        "en": "Log file"
+    },
+    "log_filter": {
+        "it": "File di log (*.log);;Tutti i file (*)",
+        "en": "Log files (*.log);;All files (*)"
+    },
+    "change": {
+        "it": "Cambia…",
+        "en": "Change…"
+    },
+    "mode_label": {
+        "it": "Modalità di log",
+        "en": "Log mode"
+    },
+    "mode_hint_detailed": {
+        "it": "Registra ogni intervallo di settori con dati",
+        "en": "Logs every range of sectors with data"
+    },
+    "mode_hint_summary": {
+        "it": "Registra solo le statistiche e i settori illeggibili",
+        "en": "Logs only statistics and unreadable sectors"
+    },
+    "start_button": {
+        "it": "Avvia scansione",
+        "en": "Start scan"
+    },
+    "start_note": {
+        "it": "sola lettura",
+        "en": "read-only"
+    },
+    "back": {
+        "it": "← Dischi",
+        "en": "← Drives"
+    },
+    "stop": {
+        "it": "Interrompi",
+        "en": "Stop"
+    },
+    "open_log": {
+        "it": "Apri log",
+        "en": "Open log"
+    },
+    "new_scan": {
+        "it": "Nuova scansione",
+        "en": "New scan"
+    },
+    "wipe_button": {
+        "it": "Azzera {0} settori…",
+        "en": "Wipe {0} sectors…"
+    },
+    "phase_done": {
+        "it": "Completato",
+        "en": "Finished"
+    },
+    "tile_progress": {
+        "it": "Avanzamento",
+        "en": "Progress"
+    },
+    "tile_speed": {
+        "it": "Velocità",
+        "en": "Speed"
+    },
+    "tile_remaining": {
+        "it": "Tempo rimanente",
+        "en": "Time left"
+    },
+    "tile_nonzero": {
+        "it": "Settori non zero",
+        "en": "Non-zero sectors"
+    },
+    "tile_unreadable": {
+        "it": "Illeggibili",
+        "en": "Unreadable"
+    },
+    "map_zero": {
+        "it": "Zero",
+        "en": "Zero"
+    },
+    "map_data": {
+        "it": "Dati",
+        "en": "Data"
+    },
+    "map_unreadable": {
+        "it": "Illeggibile",
+        "en": "Unreadable"
+    },
+    "map_wiped": {
+        "it": "Riscritto",
+        "en": "Rewritten"
+    },
+    "map_verified": {
+        "it": "Zero verificato",
+        "en": "Verified zero"
+    },
+    "map_pending": {
+        "it": "Non esaminato",
+        "en": "Not examined"
+    },
+    "map_tooltip": {
+        "it": "Byte {0} – {1} ({2})\n{3}",
+        "en": "Bytes {0} – {1} ({2})\n{3}"
+    },
+    "wipe_dialog_title": {
+        "it": "Azzeramento del disco",
+        "en": "Wipe the drive"
+    },
+    "wipe_dialog_heading": {
+        "it": "Operazione irreversibile",
+        "en": "This cannot be undone"
+    },
+    "wipe_dialog_text": {
+        "it": "Verranno sovrascritti con zeri {0} settori con dati e {1} settori illeggibili, quindi riletti per verifica, sul disco:",
+        "en": "{0} sectors with data and {1} unreadable sectors will be overwritten with zeros, then read back, on the drive:"
+    },
+    "wipe_field_model": {
+        "it": "Modello",
+        "en": "Model"
+    },
+    "wipe_field_drive": {
+        "it": "Disco",
+        "en": "Drive"
+    },
+    "wipe_field_serial": {
+        "it": "Numero di serie",
+        "en": "Serial number"
+    },
+    "wipe_field_size": {
+        "it": "Dimensione",
+        "en": "Size"
+    },
+    "wipe_dialog_type": {
+        "it": "Per confermare digitare {0}:",
+        "en": "To confirm, type {0}:"
+    },
+    "wipe_dialog_go": {
+        "it": "Azzera",
+        "en": "Wipe"
+    },
+    "cancel": {
+        "it": "Annulla",
+        "en": "Cancel"
+    },
+    "close_running": {
+        "it": "Un'operazione è in corso. Interromperla e chiudere?",
+        "en": "An operation is in progress. Stop it and close?"
+    },
+    "about_title": {
+        "it": "Informazioni",
+        "en": "About"
+    },
+    "log_scan_start": {
+        "it": "=== INIZIO SCANSIONE DI {0} ===",
+        "en": "=== STARTING SCAN OF {0} ==="
+    },
+    "log_scan_result": {
+        "it": "=== RISULTATO SCANSIONE ===",
+        "en": "=== SCAN RESULT ==="
+    },
+    "log_rewrite_start": {
+        "it": "=== INIZIO AZZERAMENTO ===",
+        "en": "=== STARTING WIPE ==="
+    },
+    "log_rewrite_result": {
+        "it": "=== RISULTATO AZZERAMENTO ===",
+        "en": "=== WIPE RESULT ==="
+    },
+    "log_verify_start": {
+        "it": "=== INIZIO VERIFICA (rilettura dei settori riscritti) ===",
+        "en": "=== STARTING VERIFICATION (read-back of the rewritten sectors) ==="
+    },
+    "log_verify_full_start": {
+        "it": "=== INIZIO VERIFICA (rilettura dell'intero disco) ===",
+        "en": "=== STARTING VERIFICATION (read-back of the whole drive) ==="
+    },
+    "log_verify_result": {
+        "it": "=== RISULTATO VERIFICA ===",
+        "en": "=== VERIFICATION RESULT ==="
+    },
+    "log_start": {
+        "it": "Inizio: {0}",
+        "en": "Start: {0}"
+    },
+    "log_end": {
+        "it": "Fine: {0}",
+        "en": "End: {0}"
+    },
+    "log_model": {
+        "it": "Modello: {0}",
+        "en": "Model: {0}"
+    },
+    "log_serial": {
+        "it": "Numero di serie: {0}",
+        "en": "Serial number: {0}"
+    },
+    "log_bus": {
+        "it": "Interfaccia: {0}",
+        "en": "Interface: {0}"
+    },
+    "log_not_available": {
+        "it": "non disponibile",
+        "en": "not available"
+    },
+    "log_total_sectors": {
+        "it": "Settori totali: {0}",
+        "en": "Total sectors: {0}"
+    },
+    "log_mode": {
+        "it": "Modalità log: {0}",
+        "en": "Log mode: {0}"
+    },
+    "log_nonzero_one": {
+        "it": "Offset {0} NON ZERO",
+        "en": "Offset {0} NON ZERO"
+    },
+    "log_nonzero_range": {
+        "it": "Offset {0} - {1} NON ZERO ({2} settori)",
+        "en": "Offset {0} - {1} NON ZERO ({2} sectors)"
+    },
+    "log_unreadable_range": {
+        "it": "Offset {0} - {1} ILLEGGIBILE ({2} settori)",
+        "en": "Offset {0} - {1} UNREADABLE ({2} sectors)"
+    },
+    "log_written_range": {
+        "it": "Offset {0} - {1} riscritto a zero ({2} settori)",
+        "en": "Offset {0} - {1} rewritten to zero ({2} sectors)"
+    },
+    "log_write_failed_range": {
+        "it": "Offset {0} - {1} NON SCRITTO ({2} settori)",
+        "en": "Offset {0} - {1} NOT WRITTEN ({2} sectors)"
+    },
+    "log_time_taken": {
+        "it": "Tempo impiegato: {0:.1f} secondi",
+        "en": "Time taken: {0:.1f} seconds"
+    },
+    "log_bytes_processed": {
+        "it": "Byte esaminati: {0} di {1} ({2:.2f}%)",
+        "en": "Bytes examined: {0} of {1} ({2:.2f}%)"
+    },
+    "log_nonzero_sectors": {
+        "it": "Settori non azzerati: {0} in {1} intervalli ({2:.6f}% dei settori esaminati)",
+        "en": "Non-zero sectors: {0} in {1} ranges ({2:.6f}% of the sectors examined)"
+    },
+    "log_unreadable_sectors": {
+        "it": "Settori illeggibili: {0}",
+        "en": "Unreadable sectors: {0}"
+    },
+    "log_sectors_to_rewrite": {
+        "it": "Settori da riscrivere: {0}",
+        "en": "Sectors to rewrite: {0}"
+    },
+    "log_sectors_rewritten": {
+        "it": "Settori riscritti: {0} di {1}",
+        "en": "Sectors rewritten: {0} of {1}"
+    },
+    "log_write_errors": {
+        "it": "Settori non scritti per errori: {0}",
+        "en": "Sectors not written because of errors: {0}"
+    },
+    "log_interrupted": {
+        "it": "Interrotto dall'utente (Ctrl+C)",
+        "en": "Interrupted by user (Ctrl+C)"
+    },
+    "log_error": {
+        "it": "ERRORE: {0}",
+        "en": "ERROR: {0}"
+    }
+}

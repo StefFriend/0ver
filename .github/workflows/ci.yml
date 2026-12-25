@@ -1,0 +1,75 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, "release-*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  engine:
+    name: Linux, Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Libraries for Qt offscreen
+        run: sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -q -rs
+
+  windows:
+    name: Windows, on a real virtual disk
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      ZEROVER_VHD_TEST: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest pyinstaller
+      - name: Tests from source
+        run: pytest -q -rs
+      - name: Build the standalone executables
+        run: pyinstaller packaging/0ver.spec --noconfirm --clean && ls -l dist
+      - name: Virtual disk tests with the console executable
+        run: |
+          export ZEROVER_EXE="$(cygpath -w "$(ls "$PWD"/dist/0ver-cli-v*.exe)")"
+          "$(cygpath -u "$ZEROVER_EXE")" --version
+          pytest -q -rs tests/test_windows_vhd.py
+      - name: The desktop executable opens its window
+        run: |
+          env -u QT_QPA_PLATFORM timeout 180 dist/0ver-v*.exe --screenshot "$(cygpath -w "$PWD/window.png")"
+          ls -l window.png && test "$(stat -c %s window.png)" -gt 20000
+      - name: Signing script, with a throwaway certificate
+        shell: powershell
+        run: |
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=0ver CI test" -CertStoreLocation Cert:\CurrentUser\My
+          Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP\test.cer" | Out-Null
+          Import-Certificate -FilePath "$env:RUNNER_TEMP\test.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          $env:CODESIGN_SHA1 = $cert.Thumbprint
+          $exes = @(Get-ChildItem dist\0ver-*.exe | ForEach-Object FullName)
+          & .\packaging\sign-windows.ps1 -Files $exes -OutDir "$env:RUNNER_TEMP\signed"
+          Get-ChildItem "$env:RUNNER_TEMP\signed" | ForEach-Object {
+            $_.VersionInfo | Format-List FileName, CompanyName, FileDescription, FileVersion, LegalCopyright
+          }
+          $cli = Get-ChildItem "$env:RUNNER_TEMP\signed\0ver-cli-*.exe"
+          & $cli.FullName --version
+          if ($LASTEXITCODE -ne 0) { throw "The signed executable does not start" }
